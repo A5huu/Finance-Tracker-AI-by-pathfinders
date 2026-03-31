@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
 import { initSDK, getAccelerationMode } from './runanywhere';
 import { ChatTab } from './components/ChatTab';
-import { VisionTab } from './components/VisionTab';
-import { VoiceTab } from './components/VoiceTab';
-import { ToolsTab } from './components/ToolsTab';
+import { TransactionsTab } from './components/TransactionsTab';
+import { BudgetsTab } from './components/BudgetsTab';
+import { DashboardTab } from './components/DashboardTab';
 
-type Tab = 'chat' | 'vision' | 'voice' | 'tools';
+type Tab = 'dashboard' | 'transactions' | 'budgets' | 'chat';
 
 export function App() {
   const [sdkReady, setSdkReady] = useState(false);
   const [sdkError, setSdkError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>('chat');
+  const [activeTab, setActiveTab] = useState<Tab>('dashboard');
 
   useEffect(() => {
     initSDK()
@@ -42,30 +42,30 @@ export function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>RunAnywhere AI</h1>
+        <h1>AI Finance Tracker</h1>
         {accel && <span className="badge">{accel === 'webgpu' ? 'WebGPU' : 'CPU'}</span>}
       </header>
 
       <nav className="tab-bar">
+        <button className={activeTab === 'dashboard' ? 'active' : ''} onClick={() => setActiveTab('dashboard')}>
+          Dashboard
+        </button>
+        <button className={activeTab === 'transactions' ? 'active' : ''} onClick={() => setActiveTab('transactions')}>
+          Transactions
+        </button>
+        <button className={activeTab === 'budgets' ? 'active' : ''} onClick={() => setActiveTab('budgets')}>
+          Budgets
+        </button>
         <button className={activeTab === 'chat' ? 'active' : ''} onClick={() => setActiveTab('chat')}>
-          💬 Chat
-        </button>
-        <button className={activeTab === 'vision' ? 'active' : ''} onClick={() => setActiveTab('vision')}>
-          📷 Vision
-        </button>
-        <button className={activeTab === 'voice' ? 'active' : ''} onClick={() => setActiveTab('voice')}>
-          🎙️ Voice
-        </button>
-        <button className={activeTab === 'tools' ? 'active' : ''} onClick={() => setActiveTab('tools')}>
-          🔧 Tools
+          AI Chat
         </button>
       </nav>
 
       <main className="tab-content">
+        {activeTab === 'dashboard' && <DashboardTab />}
+        {activeTab === 'transactions' && <TransactionsTab />}
+        {activeTab === 'budgets' && <BudgetsTab />}
         {activeTab === 'chat' && <ChatTab />}
-        {activeTab === 'vision' && <VisionTab />}
-        {activeTab === 'voice' && <VoiceTab />}
-        {activeTab === 'tools' && <ToolsTab />}
       </main>
     </div>
   );

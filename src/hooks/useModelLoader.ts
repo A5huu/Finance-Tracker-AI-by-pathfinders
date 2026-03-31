@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { ModelManager, ModelCategory, EventBus } from '@runanywhere/web';
 
 export type LoaderState = 'idle' | 'downloading' | 'loading' | 'ready' | 'error';
@@ -13,17 +13,24 @@ interface ModelLoaderResult {
 /**
  * Hook to download + load models for a given category.
  * Tracks download progress and loading state.
+ * Auto-loads the model on mount if autoLoad is true.
  *
  * @param category - Which model category to ensure is loaded.
  * @param coexist  - If true, only unload same-category models (allows STT+LLM+TTS to coexist).
+ * @param autoLoad - If true, automatically load the model on mount (default: true).
  */
-export function useModelLoader(category: ModelCategory, coexist = false): ModelLoaderResult {
+export function useModelLoader(
+  category: ModelCategory, 
+  coexist = false,
+  autoLoad = true
+): ModelLoaderResult {
   const [state, setState] = useState<LoaderState>(() =>
     ModelManager.getLoadedModel(category) ? 'ready' : 'idle',
   );
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const loadingRef = useRef(false);
+  const autoLoadTriedRef = useRef(false);
 
   const ensure = useCallback(async (): Promise<boolean> => {
     // Already loaded
@@ -81,6 +88,14 @@ export function useModelLoader(category: ModelCategory, coexist = false): ModelL
       loadingRef.current = false;
     }
   }, [category, coexist]);
+
+  // Auto-load on mount
+  useEffect(() => {
+    if (autoLoad && !autoLoadTriedRef.current && state === 'idle') {
+      autoLoadTriedRef.current = true;
+      ensure();
+    }
+  }, [autoLoad, state, ensure]);
 
   return { state, progress, error, ensure };
 }

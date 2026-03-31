@@ -111,7 +111,11 @@ export async function initSDK(): Promise<void> {
     });
 
     // Step 2: Register backends (loads WASM automatically)
-    await LlamaCPP.register();
+    // Force CPU mode to avoid WebGPU issues
+    await LlamaCPP.register({ 
+      preferredAcceleration: 'cpu',
+      disableWebGPU: true  // Force disable WebGPU
+    });
     await ONNX.register();
 
     // Step 3: Register model catalog
@@ -133,6 +137,11 @@ export async function initSDK(): Promise<void> {
 /** Get acceleration mode after init. */
 export function getAccelerationMode(): string | null {
   return LlamaCPP.isRegistered ? LlamaCPP.accelerationMode : null;
+}
+
+/** Get the RunAnywhere SDK instance. */
+export function getSDK() {
+  return RunAnywhere;
 }
 
 // Re-export for convenience
