@@ -107,7 +107,7 @@ def delete_transaction(transaction_id: int, db: Session = Depends(get_db)):
     db.delete(transaction)
     db.commit()
     return None
-
+#gitshit
 # ============= BUDGET ENDPOINTS =============
 
 @app.post("/api/budgets", response_model=Budget, status_code=201)
